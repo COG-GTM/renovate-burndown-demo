@@ -26,7 +26,7 @@ jobs:
           docker run --rm orders-api python -c "
           import ssl, sys
           print(ssl.OPENSSL_VERSION)
-          major, minor, patch = ssl.OPENSSL_VERSION_INFO[:3]
+          major, minor, _, patch = ssl.OPENSSL_VERSION_INFO[:4]  # 3.x: (M, N, 0, P, status)
           fixed = {(3, 0): 21, (3, 4): 6, (3, 5): 7, (3, 6): 3, (4, 0): 1}  # CVE-2026-7383
           ok = (major, minor) in fixed and patch >= fixed[(major, minor)] or (major, minor) > (4, 0)
           sys.exit(0 if ok else 'OpenSSL is older than the CVE-2026-7383 fix')
