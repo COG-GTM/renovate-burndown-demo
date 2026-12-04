@@ -7,7 +7,7 @@ on:
 
 jobs:
   python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-python@v4
@@ -15,6 +15,24 @@ jobs:
           python-version: "3.9"
       - run: pip install -r requirements.txt
       - run: python -m pytest tests -q
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: docker build --pull --no-cache -t orders-api .
+      - name: Verify OpenSSL in image
+        run: |
+          docker run --rm orders-api python -c "
+          import ssl, sys
+          print(ssl.OPENSSL_VERSION)
+          major, minor, _, patch = ssl.OPENSSL_VERSION_INFO[:4]  # 3.x: (M, N, 0, P, status)
+          fixed = {(3, 0): 21, (3, 4): 6, (3, 5): 7, (3, 6): 3, (4, 0): 1}  # CVE-2026-7383
+          ok = (major, minor) in fixed and patch >= fixed[(major, minor)] or (major, minor) > (4, 0)
+          sys.exit(0 if ok else 'OpenSSL is older than the CVE-2026-7383 fix')
+          "
+          docker run --rm orders-api sh -c "dpkg -l | grep -E 'libssl|openssl'"
+          docker run --rm orders-api python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('cryptography') is not None)"
 
   node:
     runs-on: ubuntu-latest

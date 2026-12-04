@@ -1,5 +1,10 @@
 FROM python:3.9-slim
 
+# The 3.9 tag is no longer rebuilt upstream; pull in patched OS packages (incl. libssl).
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
