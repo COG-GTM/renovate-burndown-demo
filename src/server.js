@@ -16,7 +16,20 @@ function signToken(payload, secret) {
   return jwt.sign(payload, secret, { algorithm: 'HS256', expiresIn: '1h' });
 }
 
+function hasPatchedRuntime(version = process.versions.node) {
+  const [major, minor, patch] = version.split('.').map(Number);
+  if (major === 24) return minor > 14 || (minor === 14 && patch >= 1);
+  return major >= 26;
+}
+
+function assertPatchedRuntime(version = process.versions.node) {
+  if (!hasPatchedRuntime(version)) {
+    throw new Error(`Node ${version} is unsupported; requires ^24.14.1 or >=26 (CVE-2026-21710).`);
+  }
+}
+
 function createApp() {
+  assertPatchedRuntime();
   const app = express();
   app.use(express.json());
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
@@ -28,20 +41,8 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, OrderSchema, totalQty, signToken };
-
-function hasPatchedRuntime(version = process.versions.node) {
-  const [major, minor, patch] = version.split('.').map(Number);
-  if (major !== 24) return major > 24;
-  return minor > 14 || (minor === 14 && patch >= 1);
-}
-
-module.exports.hasPatchedRuntime = hasPatchedRuntime;
+module.exports = { createApp, OrderSchema, totalQty, signToken, hasPatchedRuntime, assertPatchedRuntime };
 
 if (require.main === module) {
-  if (!hasPatchedRuntime()) {
-    console.error(`Node ${process.versions.node} is unsupported; requires ^24.14.1 (CVE-2026-21710).`);
-    process.exit(1);
-  }
   createApp().listen(process.env.PORT || 3000);
 }

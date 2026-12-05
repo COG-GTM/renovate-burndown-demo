@@ -1,6 +1,6 @@
 const assert = require('assert');
 const http = require('http');
-const { createApp, OrderSchema, totalQty, signToken, hasPatchedRuntime } = require('../src/server');
+const { createApp, OrderSchema, totalQty, signToken, hasPatchedRuntime, assertPatchedRuntime } = require('../src/server');
 const jwt = require('jsonwebtoken');
 const _ = require('lodash');
 const minimist = require('minimist');
@@ -32,7 +32,10 @@ function request(server, method, path, body) {
   assert.strictEqual(hasPatchedRuntime('16.20.2'), false);
   assert.strictEqual(hasPatchedRuntime('24.14.0'), false);
   assert.strictEqual(hasPatchedRuntime('24.14.1'), true);
+  assert.strictEqual(hasPatchedRuntime('25.9.0'), false);
   assert.strictEqual(hasPatchedRuntime('26.0.0'), true);
+  assert.throws(() => assertPatchedRuntime('24.14.0'), /CVE-2026-21710/);
+  assert.doesNotThrow(() => assertPatchedRuntime());
 
   const token = signToken({ sub: 'u1' }, 'secret');
   assert.strictEqual(jwt.verify(token, 'secret', { algorithms: ['HS256'] }).sub, 'u1');
