@@ -30,6 +30,18 @@ function createApp() {
 
 module.exports = { createApp, OrderSchema, totalQty, signToken };
 
+function hasPatchedRuntime(version = process.versions.node) {
+  const [major, minor, patch] = version.split('.').map(Number);
+  if (major !== 24) return major > 24;
+  return minor > 14 || (minor === 14 && patch >= 1);
+}
+
+module.exports.hasPatchedRuntime = hasPatchedRuntime;
+
 if (require.main === module) {
+  if (!hasPatchedRuntime()) {
+    console.error(`Node ${process.versions.node} is unsupported; requires ^24.14.1 (CVE-2026-21710).`);
+    process.exit(1);
+  }
   createApp().listen(process.env.PORT || 3000);
 }
