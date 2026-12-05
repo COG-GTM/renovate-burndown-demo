@@ -7,7 +7,7 @@ const minimist = require('minimist');
 
 function request(server, method, path, body) {
   return new Promise((resolve, reject) => {
-    const data = body ? JSON.stringify(body) : null;
+    const data = typeof body === 'string' ? body : body ? JSON.stringify(body) : null;
     const req = http.request(
       { port: server.address().port, method, path, headers: { 'content-type': 'application/json' } },
       (res) => {
@@ -33,7 +33,8 @@ function request(server, method, path, body) {
   assert.strictEqual(hasPatchedRuntime('24.14.0'), false);
   assert.strictEqual(hasPatchedRuntime('24.14.1'), true);
   assert.strictEqual(hasPatchedRuntime('25.9.0'), false);
-  assert.strictEqual(hasPatchedRuntime('26.0.0'), true);
+  assert.strictEqual(hasPatchedRuntime('24.14.2-pre'), true);
+  assert.strictEqual(hasPatchedRuntime('26.0.0'), false);
   assert.throws(() => assertPatchedRuntime('24.14.0'), /CVE-2026-21710/);
   assert.doesNotThrow(() => assertPatchedRuntime());
 
@@ -52,6 +53,9 @@ function request(server, method, path, body) {
     assert.strictEqual(ok.body.totalQty, 5);
     const bad = await request(server, 'POST', '/orders', { orderId: 'x', items: [] });
     assert.strictEqual(bad.status, 400);
+    const malformed = await request(server, 'POST', '/orders', '{"orderId": "secret@example.com",');
+    assert.strictEqual(malformed.status, 400);
+    assert.deepStrictEqual(malformed.body, { error: 'invalid JSON body' });
   } finally {
     server.close();
   }
