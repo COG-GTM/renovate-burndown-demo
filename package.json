@@ -15,7 +15,6 @@
     "minimist": "1.2.0",
     "node-fetch": "2.6.0",
     "jsonwebtoken": "8.5.1",
-    "tar": "4.4.8",
     "aws-sdk": "2.1000.0",
     "pg": "8.5.1",
     "zod": "3.20.0"
