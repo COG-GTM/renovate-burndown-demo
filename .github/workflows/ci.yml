@@ -33,6 +33,7 @@ jobs:
       - run: docker build -t orders-api:ci .
       - name: Verify patched libssl3 (CVE-2025-15467) and perl-base (CVE-2026-12087)
         run: |
+          docker run --rm orders-api:ci python -c 'import app.main'
           docker run --rm orders-api:ci dpkg -l libssl3 perl-base
           docker run --rm orders-api:ci perl -MSocket -e 'print "Socket $Socket::VERSION\n"'
           ssl=$(docker run --rm orders-api:ci dpkg-query -W -f='${Version}' libssl3)
