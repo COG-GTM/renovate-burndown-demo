@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-python@v4
         with:
-          python-version: "3.9"
+          python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m pytest tests -q
 
@@ -25,3 +25,17 @@ jobs:
           node-version: 16
       - run: npm install
       - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: docker build -t orders-api:ci .
+      - name: Verify patched libssl3 (CVE-2025-15467) and perl-base (CVE-2026-12087)
+        run: |
+          docker run --rm orders-api:ci dpkg -l libssl3 perl-base
+          docker run --rm orders-api:ci perl -MSocket -e 'print "Socket $Socket::VERSION\n"'
+          ssl=$(docker run --rm orders-api:ci dpkg-query -W -f='${Version}' libssl3)
+          perl=$(docker run --rm orders-api:ci dpkg-query -W -f='${Version}' perl-base)
+          dpkg --compare-versions "$ssl" ge 3.0.18-1~deb12u2
+          dpkg --compare-versions "$perl" ge 5.36.0-7+deb12u4

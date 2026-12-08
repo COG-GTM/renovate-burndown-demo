@@ -17,6 +17,11 @@
       "description": "Majors stay separate for Devin validation",
       "matchUpdateTypes": ["major"],
       "labels": ["needs-devin-validation"]
+    },
+    {
+      "description": "Pin Docker base images by digest; Renovate bumps the digest on upstream rebuilds",
+      "matchDatasources": ["docker"],
+      "pinDigests": true
     }
   ]
 }
